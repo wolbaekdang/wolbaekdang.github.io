@@ -45,7 +45,7 @@ html, body {
 .wrap {
   max-width: 560px;
   margin: 0 auto;
-  padding: 20px 18px calc(40px + env(safe-area-inset-bottom));
+  padding: 20px 18px calc(132px + env(safe-area-inset-bottom));
 }
 
 /* Header */
@@ -321,6 +321,40 @@ html, body {
   justify-content: flex-end;
   margin-top: 12px;
 }
+.btn-save-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 184, 108, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--hanji);
+  font-family: Pretendard, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-save-img:active { opacity: 0.88; }
+.img-privacy {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(246, 242, 232, 0.62);
+  word-break: keep-all;
+}
+.img-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #f0c987;
+  font-weight: 600;
+  word-break: keep-all;
+  display: none;
+}
 
 /* Catalog */
 .cat-list {
@@ -453,6 +487,39 @@ html, body {
   word-break: keep-all;
 }
 
+/* Fixed bottom CTA */
+.fixed-cta-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(13, 21, 38, 0.96);
+  border-top: 1px solid rgba(217, 184, 108, 0.45);
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.38);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.fixed-cta-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 50px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #e6c87f 0%, #d9b86c 100%);
+  color: #0d1526;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.fixed-cta-link:active { opacity: 0.9; }
+
 @media (min-width: 720px) {
   .wrap { max-width: 640px; padding-top: 32px; }
   .hero-hook { font-size: 26px; }
@@ -547,6 +614,9 @@ html, body {
     <div style="margin-top:14px;padding:13px 14px;border-radius:12px;background:#0f1a30;color:#f6f2e8;text-align:center;">
       <p style="margin:0 0 8px;font-size:12.5px;line-height:1.45;color:rgba(246,242,232,0.88);word-break:keep-all;">월주·시주·대운까지 본 정식 리포트는 <strong style="color:#d9b86c;">9,900원부터</strong>, 보통 1~3시간 내 발송</p>
       <a class="cta-link" style="margin-top:0;min-height:46px;font-size:14px;" href="https://ctee.kr/place/wolbaekdang">크티에서 정식 리포트 보기</a>
+      <button id="btnSaveImg" class="btn-save-img" type="button">결과 한 장 이미지 저장</button>
+      <p class="img-privacy">※ 이미지에는 생년월일 없이 일주·키워드·주소만 담겨요.</p>
+      <p id="imgNote" class="img-note" role="status">이미지 저장이 막히면 화면을 길게 눌러 저장해 주세요.</p>
     </div>
 
     <div class="result-actions">
@@ -643,6 +713,10 @@ html, body {
     간이 체험 화면은 입력 정보를 서버나 기기에 저장하지 않습니다.
   </footer>
 </div>
+
+<nav class="fixed-cta-bar" aria-label="크티 바로가기">
+  <a class="fixed-cta-link" href="https://ctee.kr/place/wolbaekdang">크티에서 9,900원부터 보기</a>
+</nav>
 
 <script>
 (function () {
@@ -767,11 +841,15 @@ html, body {
   const btnReset = document.getElementById("btnReset");
   const errMsg = document.getElementById("errMsg");
   const resultCard = document.getElementById("resultCard");
+  const btnSaveImg = document.getElementById("btnSaveImg");
+  const imgNote = document.getElementById("imgNote");
+  let lastState = null;
 
   function showErr(msg) {
     errMsg.textContent = msg;
     errMsg.style.display = "block";
     resultCard.classList.remove("show");
+    lastState = null;
   }
 
   function calc() {
@@ -816,9 +894,270 @@ html, body {
       ipchunEl.style.display = (m === 1 || (m === 2 && d <= 5)) ? "block" : "none";
     }
 
+    // Only pillar/keyword text for the share card — never the birth date numbers.
+    lastState = {
+      yearHanja: STEMS[yStem] + BRANCHES[yBranch],
+      yearKo: STEMS_KO[yStem] + BRANCHES_KO[yBranch] + "년 · " + ZODIAC[yBranch],
+      dayHanja: STEMS[dStem] + BRANCHES[dBranch],
+      dayKo: STEMS_KO[dStem] + BRANCHES_KO[dBranch] + "일 · 일간 " + STEMS[dStem],
+      name: info.name,
+      tag: info.tag,
+      strength: info.strength,
+      push: info.push,
+      pause: info.pause
+    };
+    if (imgNote) imgNote.style.display = "none";
+
     resultCard.classList.add("show");
     resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
+
+  // ---------- Result share card (1080x1350 PNG) ----------
+  const SERIF_STACK = 'Hahmlet, "Noto Serif KR", "Nanum Myeongjo", Batang, serif';
+  const SANS_STACK = 'Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+  function roundRectPath(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function wrapText(c, text, maxWidth) {
+    const tokens = String(text).split(" ");
+    const lines = [];
+    let line = "";
+    tokens.forEach((t) => {
+      const candidate = line ? line + " " + t : t;
+      if (c.measureText(candidate).width <= maxWidth) { line = candidate; return; }
+      if (line) { lines.push(line); line = ""; }
+      let chunk = "";
+      for (const ch of t) {
+        if (chunk && c.measureText(chunk + ch).width > maxWidth) { lines.push(chunk); chunk = ch; }
+        else chunk += ch;
+      }
+      line = chunk;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawResultCard(s) {
+    const cv = document.createElement("canvas");
+    cv.width = 1080;
+    cv.height = 1350;
+    const c = cv.getContext("2d");
+
+    // Midnight navy ground
+    const bg = c.createRadialGradient(540, 170, 30, 540, 700, 940);
+    bg.addColorStop(0, "#1c2f52");
+    bg.addColorStop(0.52, "#0d1526");
+    bg.addColorStop(1, "#080e1a");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 1080, 1350);
+
+    const glow = c.createRadialGradient(540, 150, 10, 540, 150, 220);
+    glow.addColorStop(0, "rgba(217, 184, 108, 0.20)");
+    glow.addColorStop(1, "rgba(217, 184, 108, 0)");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, 1080, 400);
+
+    // Gold frame (double line)
+    c.strokeStyle = "#d9b86c";
+    c.lineWidth = 4;
+    c.strokeRect(30, 30, 1020, 1290);
+    c.strokeStyle = "rgba(217, 184, 108, 0.5)";
+    c.lineWidth = 1.5;
+    c.strokeRect(46, 46, 988, 1258);
+
+    // Crescent moon and star
+    c.save();
+    c.fillStyle = "#d9b86c";
+    c.beginPath();
+    c.arc(540, 148, 44, Math.PI / 2, Math.PI * 1.5, false);
+    c.arc(540 + 19, 148, 36, Math.PI * 1.5, Math.PI / 2, true);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.arc(584, 116, 4.5, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    c.textAlign = "center";
+    c.textBaseline = "alphabetic";
+    c.fillStyle = "#d9b86c";
+    c.font = "600 50px " + SERIF_STACK;
+    c.fillText("月白堂 · 월백당", 540, 284);
+    c.fillStyle = "rgba(246, 242, 232, 0.72)";
+    c.font = "400 24px " + SANS_STACK;
+    c.fillText("내 사주 한 장 요약", 540, 330);
+
+    c.strokeStyle = "rgba(217, 184, 108, 0.4)";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(180, 368);
+    c.lineTo(900, 368);
+    c.stroke();
+
+    // Two pillar boxes: year pillar (zodiac) and day pillar
+    const boxY = 396;
+    const boxH = 208;
+    const boxW = 428;
+    const boxX1 = 96;
+    const boxX2 = 556;
+    const boxes = [
+      [boxX1, "태어난 해 · 띠 (연주)", s.yearHanja, s.yearKo],
+      [boxX2, "태어난 날 · 일주", s.dayHanja, s.dayKo]
+    ];
+    boxes.forEach((b) => {
+      roundRectPath(c, b[0], boxY, boxW, boxH, 22);
+      c.fillStyle = "rgba(15, 26, 48, 0.86)";
+      c.fill();
+      c.strokeStyle = "rgba(217, 184, 108, 0.45)";
+      c.lineWidth = 2;
+      c.stroke();
+
+      c.textAlign = "center";
+      c.fillStyle = "rgba(217, 184, 108, 0.95)";
+      c.font = "600 23px " + SANS_STACK;
+      c.fillText(b[1], b[0] + boxW / 2, boxY + 48);
+
+      c.fillStyle = "#f6f2e8";
+      c.font = "600 70px " + SERIF_STACK;
+      c.fillText(b[2], b[0] + boxW / 2, boxY + 130);
+
+      c.fillStyle = "rgba(246, 242, 232, 0.8)";
+      c.font = "500 26px " + SANS_STACK;
+      c.fillText(b[3], b[0] + boxW / 2, boxY + 180);
+    });
+
+    // Hanji card: day master name, element tag, shining strength
+    const cardY = 624;
+    const cardH = 284;
+    roundRectPath(c, 96, cardY, 888, cardH, 24);
+    c.fillStyle = "#f6f2e8";
+    c.fill();
+    c.strokeStyle = "rgba(217, 184, 108, 0.55)";
+    c.lineWidth = 2;
+    c.stroke();
+
+    c.textAlign = "left";
+    c.textBaseline = "middle";
+    c.font = "700 22px " + SANS_STACK;
+    const tagW = c.measureText(s.tag).width + 36;
+    roundRectPath(c, 128, cardY + 24, tagW, 40, 20);
+    c.fillStyle = "#ebe4d4";
+    c.fill();
+    c.fillStyle = "#1a2130";
+    c.fillText(s.tag, 146, cardY + 45);
+
+    c.textBaseline = "alphabetic";
+    c.fillStyle = "#1a2130";
+    c.font = "600 34px " + SERIF_STACK;
+    const nameLines = wrapText(c, s.name, 824).slice(0, 2);
+    let ny = cardY + 112;
+    nameLines.forEach((ln) => { c.fillText(ln, 128, ny); ny += 40; });
+
+    c.strokeStyle = "rgba(26, 33, 48, 0.12)";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(128, cardY + 138);
+    c.lineTo(952, cardY + 138);
+    c.stroke();
+
+    c.fillStyle = "#555e70";
+    c.font = "600 22px " + SANS_STACK;
+    c.fillText("빛나는 강점", 128, cardY + 178);
+
+    c.fillStyle = "#1a2130";
+    c.font = "700 30px " + SANS_STACK;
+    const strLines = wrapText(c, s.strength, 824).slice(0, 2);
+    let sy = cardY + 226;
+    strLines.forEach((ln) => { c.fillText(ln, 128, sy); sy += 40; });
+
+    // 2027 flow box: push / pause
+    const yrY = 938;
+    const yrH = 296;
+    roundRectPath(c, 96, yrY, 888, yrH, 24);
+    c.fillStyle = "rgba(15, 26, 48, 0.9)";
+    c.fill();
+    c.strokeStyle = "rgba(217, 184, 108, 0.45)";
+    c.lineWidth = 2;
+    c.stroke();
+
+    c.textAlign = "left";
+    c.fillStyle = "#d9b86c";
+    c.font = "700 27px " + SANS_STACK;
+    c.fillText("2027 정미년 밀 일 / 미룰 일", 132, yrY + 60);
+
+    let bodyFont = 27;
+    let lineH = 42;
+    c.font = "500 " + bodyFont + "px " + SANS_STACK;
+    let pushLines = wrapText(c, s.push, 816);
+    let pauseLines = wrapText(c, s.pause, 816);
+    if (pushLines.length + pauseLines.length > 4) {
+      bodyFont = 24;
+      lineH = 36;
+      c.font = "500 " + bodyFont + "px " + SANS_STACK;
+      pushLines = wrapText(c, s.push, 816);
+      pauseLines = wrapText(c, s.pause, 816);
+    }
+    c.fillStyle = "#f6f2e8";
+    let ty = yrY + 110;
+    pushLines.forEach((ln) => { c.fillText(ln, 132, ty); ty += lineH; });
+    ty += 10;
+    pauseLines.forEach((ln) => { c.fillText(ln, 132, ty); ty += lineH; });
+
+    // Footer address
+    c.textAlign = "center";
+    c.fillStyle = "rgba(217, 184, 108, 0.95)";
+    c.font = "600 30px " + SANS_STACK;
+    c.fillText("wolbaekdang.github.io", 540, 1276);
+
+    return cv;
+  }
+
+  function downloadCard() {
+    if (!lastState) return;
+    try {
+      const cv = drawResultCard(lastState);
+      if (imgNote) imgNote.style.display = "none";
+      const fileName = "wolbaekdang-my-saju.png";
+      const trigger = (url, revoke) => {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (revoke) setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      let dataUrl = "";
+      try { dataUrl = cv.toDataURL("image/png"); } catch (e) { dataUrl = ""; }
+      if (dataUrl) {
+        trigger(dataUrl, false);
+      } else if (cv.toBlob) {
+        cv.toBlob((blob) => {
+          try {
+            if (blob) trigger(URL.createObjectURL(blob), true);
+            else if (imgNote) imgNote.style.display = "block";
+          } catch (e) {
+            if (imgNote) imgNote.style.display = "block";
+          }
+        }, "image/png");
+      } else if (imgNote) {
+        imgNote.style.display = "block";
+      }
+    } catch (e) {
+      if (imgNote) imgNote.style.display = "block";
+    }
+  }
+
+  if (btnSaveImg) btnSaveImg.addEventListener("click", downloadCard);
 
   btnCalc.addEventListener("click", calc);
   [inYear, inMonth, inDay].forEach((el) => {
@@ -832,6 +1171,8 @@ html, body {
     inMonth.value = "";
     inDay.value = "";
     errMsg.style.display = "none";
+    if (imgNote) imgNote.style.display = "none";
+    lastState = null;
     resultCard.classList.remove("show");
     inYear.focus();
   });
