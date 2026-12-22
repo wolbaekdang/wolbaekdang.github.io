@@ -696,21 +696,22 @@ html, body {
     <h2 class="sheet-title">궁금한 점이 있으신가요?</h2>
     <p class="sheet-sub">상품 구성·발송 시간·선물용 문의는 편하신 채널로 바로 메시지 주세요! (개인정보·결제는 안전한 크티 주문서에서만 받습니다.)</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <a class="cta-link" style="margin-top:0;background:#0f1a30;color:#d9b86c;" href="https://www.instagram.com/wolbaekdang/">인스타그램 보러 가기</a>
-      <a class="cta-link" style="margin-top:0;background:#ebe4d4;color:#1a2130;" href="https://www.threads.com/@wolbaekdang">스레드 보러 가기</a>
+      <a class="cta-link" style="margin-top:0;background:#0f1a30;color:#d9b86c;font-size:13px;padding:0 8px;white-space:nowrap;" href="https://www.instagram.com/wolbaekdang/">인스타그램 보러 가기</a>
+      <a class="cta-link" style="margin-top:0;background:#ebe4d4;color:#1a2130;font-size:13px;padding:0 8px;white-space:nowrap;" href="https://www.threads.com/@wolbaekdang">스레드 보러 가기</a>
     </div>
     <p class="privacy-note" style="text-align:center;">보통 1~3시간 내 확인 · 야간·새벽 문의는 오전 중 답변드려요</p>
   </section>
 
   <div class="sub-links">
-    <a class="sub-link" href="https://www.instagram.com/wolbaekdang/">인스타그램 @wolbaekdang</a>
-    <a class="sub-link" href="https://www.threads.com/@wolbaekdang">스레드 @wolbaekdang</a>
+    <a class="sub-link" style="font-size:11.5px;white-space:nowrap;padding:10px 6px;" href="https://www.instagram.com/wolbaekdang/">인스타그램 @wolbaekdang</a>
+    <a class="sub-link" style="font-size:11.5px;white-space:nowrap;padding:10px 6px;" href="https://www.threads.com/@wolbaekdang">스레드 @wolbaekdang</a>
   </div>
 
   <footer class="foot">
     월백당(月白堂)의 모든 풀이는 명리학 해석을 바탕으로 한 참고용 리포트이며,<br>
     의료 · 법률 · 재정 등 중요한 의사결정을 대신하지 않습니다.<br>
-    간이 체험 화면은 입력 정보를 서버나 기기에 저장하지 않습니다.
+    간이 체험 화면은 입력 정보를 서버나 기기에 저장하지 않습니다.<br>
+    익명 방문 통계만 수집하며, 입력하신 날짜는 전송·저장하지 않습니다.
   </footer>
 </div>
 
@@ -909,6 +910,9 @@ html, body {
     if (imgNote) imgNote.style.display = "none";
 
     resultCard.classList.add("show");
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: "experience-done", title: "체험 완료", event: true });
+    }
     resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -1169,7 +1173,20 @@ html, body {
     }
   }
 
-  if (btnSaveImg) btnSaveImg.addEventListener("click", downloadCard);
+  if (btnSaveImg) btnSaveImg.addEventListener("click", function () {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: "image-save", title: "이미지 저장", event: true });
+    }
+    downloadCard();
+  });
+
+  document.querySelectorAll('a[href="https://ctee.kr/place/wolbaekdang"]').forEach(function (el) {
+    el.addEventListener("click", function () {
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({ path: "ctee-click", title: "크티 클릭", event: true });
+      }
+    });
+  });
 
   btnCalc.addEventListener("click", calc);
   [inYear, inMonth, inDay].forEach((el) => {
@@ -1190,5 +1207,6 @@ html, body {
   });
 })();
 </script>
+<script data-goatcounter="https://wolbaekdang.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
