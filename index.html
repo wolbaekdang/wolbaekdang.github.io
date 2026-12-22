@@ -1091,7 +1091,6 @@ html, body {
     c.textAlign = "left";
     c.fillStyle = "#d9b86c";
     c.font = "700 27px " + SANS_STACK;
-    c.fillText("2027 정미년 밀 일 / 미룰 일", 132, yrY + 60);
 
     let bodyFont = 27;
     let lineH = 42;
@@ -1105,10 +1104,23 @@ html, body {
       pushLines = wrapText(c, s.push, 816);
       pauseLines = wrapText(c, s.pause, 816);
     }
+
+    // Center the heading + push/pause block vertically inside the box
+    const headBlock = 44;
+    const gapHP = 20;
+    const gapPP = 16;
+    const blockH = headBlock + gapHP + pushLines.length * lineH + gapPP + pauseLines.length * lineH;
+    const top = yrY + Math.max(24, (yrH - blockH) / 2);
+
+    c.fillStyle = "#d9b86c";
+    c.font = "700 27px " + SANS_STACK;
+    c.fillText("2027 정미년 밀 일 / 미룰 일", 132, top + 28);
+
     c.fillStyle = "#f6f2e8";
-    let ty = yrY + 110;
+    c.font = "500 " + bodyFont + "px " + SANS_STACK;
+    let ty = top + headBlock + gapHP + bodyFont * 0.85;
     pushLines.forEach((ln) => { c.fillText(ln, 132, ty); ty += lineH; });
-    ty += 10;
+    ty += gapPP;
     pauseLines.forEach((ln) => { c.fillText(ln, 132, ty); ty += lineH; });
 
     // Footer address
