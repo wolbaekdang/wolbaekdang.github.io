@@ -619,7 +619,7 @@ html, body {
 
     <div style="margin-top:14px;padding:13px 14px;border-radius:12px;background:#0f1a30;color:#f6f2e8;text-align:center;">
       <p style="margin:0 0 8px;font-size:12.5px;line-height:1.45;color:rgba(246,242,232,0.88);word-break:keep-all;">월주·시주·대운까지 본 정식 리포트는 <strong style="color:#d9b86c;">9,900원부터</strong>, 보통 1~3시간 내 발송</p>
-      <a class="cta-link" style="margin-top:0;min-height:46px;font-size:14px;" href="https://ctee.kr/place/wolbaekdang">크티에서 정식 리포트 보기</a>
+      <a class="cta-link" style="margin-top:0;min-height:46px;font-size:14px;" href="https://litt.ly/wolbaekdang">리틀리에서 정식 리포트 보기</a>
       <button id="btnSaveImg" class="btn-save-img" type="button">결과 한 장 이미지 저장</button>
       <p class="img-privacy">※ 이미지에는 생년월일 없이 일주·키워드·주소만 담겨요.</p>
       <p id="imgNote" class="img-note" role="status">이미지 저장이 막히면 화면을 길게 눌러 저장해 주세요.</p>
@@ -694,13 +694,14 @@ html, body {
       </div>
     </div>
 
-    <a class="cta-link" href="https://ctee.kr/place/wolbaekdang">월백당 크티 플레이스 보러 가기</a>
+    <a class="cta-link" href="https://litt.ly/wolbaekdang">월백당 리틀리에서 신청하기</a>
+    <p class="privacy-note" style="text-align:center;">회원가입 없이 카카오페이·네이버페이·카드로 신청할 수 있어요.</p>
   </section>
 
   <!-- Inquiry Card -->
   <section class="sheet" aria-label="문의 및 상담 안내">
     <h2 class="sheet-title">궁금한 점이 있으신가요?</h2>
-    <p class="sheet-sub">상품 구성·발송 시간·선물용 문의는 편하신 채널로 바로 메시지 주세요! (개인정보·결제는 안전한 크티 주문서에서만 받습니다.)</p>
+    <p class="sheet-sub">상품 구성·발송 시간·선물용 문의는 편하신 채널로 바로 메시지 주세요! (개인정보·결제는 리틀리 신청서에서만 받습니다.)</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <a class="cta-link" style="margin-top:0;background:#0f1a30;color:#d9b86c;font-size:13px;padding:0 8px;white-space:nowrap;" href="https://www.instagram.com/wolbaekdang/">인스타그램 보러 가기</a>
       <a class="cta-link" style="margin-top:0;background:#ebe4d4;color:#1a2130;font-size:13px;padding:0 8px;white-space:nowrap;" href="https://www.threads.com/@wolbaekdang">스레드 보러 가기</a>
@@ -721,8 +722,8 @@ html, body {
   </footer>
 </div>
 
-<nav class="fixed-cta-bar" aria-label="크티 바로가기">
-  <a class="fixed-cta-link" href="https://ctee.kr/place/wolbaekdang">크티에서 9,900원부터 보기</a>
+<nav class="fixed-cta-bar" aria-label="리틀리 신청 바로가기">
+  <a class="fixed-cta-link" href="https://litt.ly/wolbaekdang">리틀리에서 9,900원부터 보기</a>
 </nav>
 
 <script>
@@ -1186,10 +1187,10 @@ html, body {
     downloadCard();
   });
 
-  document.querySelectorAll('a[href="https://ctee.kr/place/wolbaekdang"]').forEach(function (el) {
+  document.querySelectorAll('a[href="https://litt.ly/wolbaekdang"]').forEach(function (el) {
     el.addEventListener("click", function () {
       if (window.goatcounter && typeof window.goatcounter.count === "function") {
-        window.goatcounter.count({ path: "ctee-click", title: "크티 클릭", event: true });
+        window.goatcounter.count({ path: "littly-click", title: "리틀리 클릭", event: true });
       }
     });
   });
